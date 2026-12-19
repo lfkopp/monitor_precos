@@ -11,6 +11,7 @@ Monitoramento automatico de precos de supermercados do Rio de Janeiro via APIs p
 | **Atacadao** | Atacarejo | Catalog VTEX | ✅ Ativo |
 | **Prezunic** | Varejo | Catalog VTEX | ✅ Ativo |
 | **Pao de Acucar** | Varejo | GPA/Linx API | ✅ Ativo |
+| **Mundial / Mundial Total** | Atacarejo | Next.js data + GraphQL (site/app) | ✅ Ativo |
 
 ## Estrutura
 
@@ -21,6 +22,8 @@ monitor_precos/
 ├── atacadao.py          # Scraper Atacadao (Catalog VTEX)
 ├── prezunic.py          # Scraper Prezunic (Catalog VTEX)
 ├── paodeacucar.py       # Scraper Pao de Acucar (GPA/Linx API)
+├── mundial.py            # Scraper Mundial / Mundial Total (Next.js + GraphQL)
+├── test_mundial.py       # Testes unitarios do scraper Mundial
 ├── requirements.txt     # Dependencias Python
 └── .github/workflows/
     └── python-app.yml   # CI/CD diario
@@ -37,6 +40,14 @@ data;cod;produto;preco;unidade;fator_unid;cod_id;cod_sku;marca
 
 Arquivos mensais: `zsul_202608.txt`, `atacadao_202608.txt`, `prezunic_202608.txt`, `paodeacucar_202608.txt`
 
+O Mundial grava em `mundial_YYYYMM.txt` com colunas:
+
+```csv
+data;cod;produto;preco;preco_original;unidade;loja;marca;ean;fonte
+```
+
+`fonte` identifica a origem: `Mundial-site` (ofertas do site), `Mundial-api` / `Mundial-dev` (GraphQL) ou `MundialTotal-app` (precos exclusivos do app). Ofertas repetidas entre fontes sao removidas.
+
 ## Execucao Local
 
 ```bash
@@ -49,6 +60,11 @@ python guanabara.py
 python atacadao.py
 python prezunic.py
 python paodeacucar.py
+python ifood.py
+python mundial.py
+
+# Testes
+python -m unittest test_mundial -v
 ```
 
 ## CI/CD
@@ -59,7 +75,11 @@ O GitHub Actions executa diariamente as 06:30 (horario de Brasilia):
 3. Roda `atacadao.py`
 4. Roda `prezunic.py`
 5. Roda `paodeacucar.py`
-6. Commita alteracoes automaticamente
+6. Roda `mundial.py`
+7. Roda `ifood.py`
+8. Commita alteracoes automaticamente
+
+O cron `30 9 * * *` equivale a 06:30 (horario de Brasilia).
 
 ## Analises Possiveis
 
@@ -76,3 +96,4 @@ O GitHub Actions executa diariamente as 06:30 (horario de Brasilia):
 - **Atacadao**: API VTEX publica (catalog_system)
 - **Prezunic**: API VTEX publica (catalog_system)
 - **Pao de Acucar**: API GPA/Linx (POST category-page)
+- **Mundial**: dados paginados do site (`/_next/data/.../ofertas.json`, buildId lido do HTML) e GraphQL em `mundial-api.supermercadosmundial.com.br/graphql`, com `mundial-server-develop.mable.agency/graphql` como fonte complementar. O provedor `mercafacil` traz os precos exclusivos do app Mundial Total. Nao exige celular nem token.
