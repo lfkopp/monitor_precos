@@ -4,3 +4,7 @@ requests
 pandas
 openpyxl
 playwright
+plotly
+nbconvert
+nbformat
+ipykernel

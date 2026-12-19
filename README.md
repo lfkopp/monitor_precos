@@ -48,6 +48,8 @@ data;cod;produto;preco;preco_original;unidade;loja;marca;ean;fonte
 
 `fonte` identifica a origem: `Mundial-site` (ofertas do site), `Mundial-api` / `Mundial-dev` (GraphQL) ou `MundialTotal-app` (precos exclusivos do app). Ofertas repetidas entre fontes sao removidas.
 
+O notebook `analise_precos.ipynb` exporta o consolidado em arquivos mensais comprimidos `dados_completos_YYYYMM.csv.gz` (colunas `data,supermercado,produto,preco`), evitando um unico arquivo maior que o limite do GitHub.
+
 ## Execucao Local
 
 ```bash
@@ -77,7 +79,8 @@ O GitHub Actions executa diariamente as 06:30 (horario de Brasilia):
 5. Roda `paodeacucar.py`
 6. Roda `mundial.py`
 7. Roda `ifood.py`
-8. Commita alteracoes automaticamente
+8. Executa `analise_precos.ipynb` (inclui Mundial e atualiza os graficos)
+9. Commita alteracoes automaticamente
 
 O cron `30 9 * * *` equivale a 06:30 (horario de Brasilia).
 

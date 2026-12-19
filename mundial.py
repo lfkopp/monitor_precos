@@ -167,7 +167,7 @@ def fetch_site(session, build_id):
 def fetch_graphql(session, url, provider, fonte):
     payload = {
         'query': GRAPHQL_QUERY,
-        'variables': {'provider': provider, 'limit': 1000, 'offset': 0, 'where': WHERE},
+        'variables': {'provider': provider, 'limit': 5000, 'offset': 0, 'where': WHERE},
     }
     data = request_json(session, url, payload=payload)
     if data.get('errors'):

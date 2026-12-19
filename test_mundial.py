@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from mundial import normalize_graphql_offer, normalize_site_offer, parse_price, write_rows
+from mundial import fetch_graphql, normalize_graphql_offer, normalize_site_offer, parse_price, write_rows
 
 
 class ParsePriceTest(unittest.TestCase):
@@ -62,6 +62,32 @@ class NormalizeGraphqlOfferTest(unittest.TestCase):
         self.assertEqual(row["ean"], "7622202288937")
         self.assertEqual(row["marca"], "LACTA")
         self.assertEqual(row["fonte"], "MundialTotal-app")
+
+
+class FetchGraphqlTest(unittest.TestCase):
+    def test_requests_all_offers_in_a_single_page(self):
+        offers = [
+            {"price": "R$\u00a01,00", "product": {"sku": "1", "name": "A"}},
+            {"price": "R$\u00a02,00", "product": {"sku": "2", "name": "B"}},
+        ]
+
+        class FakeResponse:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"data": {"offers": offers}}
+
+        class FakeSession:
+            def post(self, url, json=None, timeout=None):
+                self.payload = json
+                return FakeResponse()
+
+        session = FakeSession()
+        rows = fetch_graphql(session, "https://example.test/graphql", "internal", "Mundial-api")
+
+        self.assertEqual(session.payload["variables"]["limit"], 5000)
+        self.assertEqual(len(rows), 2)
 
 
 class WriteRowsTest(unittest.TestCase):
